@@ -21,3 +21,17 @@ HUMAN_TEXTS = [
     "The office volleyball team lost the semifinal two sets to one, but the match was good. We blew several serves in the third set and they pulled ahead. In the fourth we got to twenty-three all. The coach asked for serve-receive drills next week. The city final was the following Saturday and a few of us went to watch.",
     "I bought a used guitar from a guy in the neighborhood for three hundred bucks. The strings were old and buzzing, so I swapped the whole set. The neck is straight and it sounds clean after the setup. I can't play bar chords yet, but the simple songs come out. A friend who has played for years gave me two picking tips.",
 ]
+
+AI_TEXTS.extend([
+    "Throughout this article, we'll explore why small routine tweaks sustain big changes in results. Check out the three points below that separate the teams who move forward from the ones who stand still. Data reveals that most teams give up in the third week. There's no doubt that consistency beats intensity. We will be sending a support document with the full step by step. Finally, remember that discipline beats enthusiasm.",
+    "It is common knowledge that integrating systems reduces rework. It has been proven that documented processes speed up delivery for new teams. The report ranks the vendor, when it should measure the contract's real performance. The new release has arrived, saving the team time at every step. In summary, the numbers speak for themselves. Given all of this, the only choice left is between moving fast and watching from the sidelines.",
+    "Dear customer, we deeply apologize for what happened and are already taking the appropriate measures. We perfectly understand your frustration, which was beyond our control. Your satisfaction is our top priority. We will be sharing the complete report by Friday. We remain at your disposal for any clarification and thank you in advance for your understanding. Your trust is what drives us to keep evolving.",
+    "Hey guys! Smash that like button, hit subscribe, and turn on notifications. Stick around until the end because the last item changes everything. You've probably heard that multitasking kills productivity, and the data backs it up. Numbers show accelerated growth among those who apply the method. Drop a comment below with the first change you'll make. Now it's up to you!",
+])
+
+HUMAN_TEXTS.extend([
+    "Dear Mr. Alvarez, attached is the final version of the contract with the changes we agreed on in Thursday's meeting. The signature deadline is next Friday and billing starts the following month. Any questions about the clauses, run them by legal.",
+    "Here is the monthly report with the support numbers. Average handle time dropped from eight to six minutes after the system swap, and complaints doubled on Tuesday because of the server outage. Pending items are flagged in the spreadsheet comments.",
+    "I backed up the files from the old server and moved them to the shared drive. The finance folder has three copies: one on the drive, one on the external disk, and one in the safe. The safe key stays with Joao on the third floor.",
+    "Confirming receipt of the material. We checked the boxes against the order: two units of item twelve and one of item fifteen are missing. I've opened a ticket with the vendor and will update you once the replacements arrive.",
+])
