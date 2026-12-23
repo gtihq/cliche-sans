@@ -14,7 +14,7 @@ The build produces three variants of the same typeface, differing only in which 
 
 | File | Phrase rules | Use it when |
 | --- | --- | --- |
-| [ClicheSans.ttf](dist/ClicheSans.ttf) | English + Brazilian Portuguese (13,590 phrases) | You write in both languages |
+| [ClicheSans.ttf](dist/ClicheSans.ttf) | English + Brazilian Portuguese (15,525 phrases) | You write in both languages |
 | [ClicheSans-BR.ttf](dist/ClicheSans-BR.ttf) | Brazilian Portuguese only (4,674 phrases) | Lighter file, Portuguese only |
 | [ClicheSans-EN.ttf](dist/ClicheSans-EN.ttf) | English only (8,916 phrases) | Lighter file, English only |
 

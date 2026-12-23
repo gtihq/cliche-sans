@@ -22,8 +22,8 @@ out = Path("dist")
 out.mkdir(exist_ok=True)
 
 
-LANGS = {"pt-BR": source / "pt-BR", "en": source / "en"}
-SUFFIX = {"pt-BR": "BR", "en": "EN"}
+LANGS = {"pt-BR": source / "pt-BR", "en": source / "en", "es": source / "es"}
+SUFFIX = {"pt-BR": "BR", "en": "EN", "es": "ES"}
 
 
 def learned_pairs(langs):
@@ -253,6 +253,41 @@ CUES = {
         "corra!",
         "não perca!",
     ],
+    "es": [
+        "la buena noticia",
+        "la mala noticia",
+        "la lección aquí",
+        "el truco está en",
+        "el secreto está en",
+        "el detalle es que",
+        "la belleza de esto",
+        "la magia ocurre cuando",
+        "prepárate",
+        "vamos a desentrañar",
+        "imagina esto",
+        "piénsalo así",
+        "considera lo siguiente",
+        "fíjate bien",
+        "léelo de nuevo",
+        "piénsalo de nuevo",
+        "punto final",
+        "¿suena familiar?",
+        "¿te suena conocido?",
+        "pero espera, hay más",
+        "sin rodeos",
+        "sin más preámbulos",
+        "déjame ser claro",
+        "te lo digo directo",
+        "siendo sincero",
+        "verdad sea dicha",
+        "no es casualidad que",
+        "no es coincidencia que",
+        "no es exageración decir",
+        "no se puede negar",
+        "llegó para quedarse",
+        "vamos juntos en este viaje",
+        "embarca en este viaje",
+    ],
     "en": [
         "here's the thing",
         "the best part?",
@@ -306,6 +341,20 @@ FAMILIES_A = {
         ("it's", "it is"),
         ("it is", "it's"),
         ("is", "it's"),
+    ],
+    "es": [
+        ("no es solo", "es"),
+        ("no es solo", ". es"),
+        ("no es únicamente", "es"),
+        ("no es únicamente", ". es"),
+        ("no es simplemente", "es"),
+        ("no es simplemente", ". es"),
+        ("no se trata solo de", "se trata de"),
+        ("no se trata solo de", ". se trata de"),
+        ("no se trata de", "se trata de"),
+        ("no se trata de", ". se trata de"),
+        ("esto no es", "es"),
+        ("esto no es", ". es"),
     ],
 }
 EN_A_PREFIXES = ("it's", "it is", "is")
@@ -388,6 +437,40 @@ FAMILIES_B = {
         ("it's not ", ", it's"),
         ("it's not ", ". it's"),
     ],
+    "es": [
+        ("no es", ", es"),
+        ("no es", ". es"),
+        ("no es", ", sino"),
+        ("no es", ". sino"),
+        ("no es solo", ", es"),
+        ("no es solo", ". es"),
+        ("no es solo", ", sino"),
+        ("no es solo", ". sino"),
+        ("no es sobre", ", es sobre"),
+        ("no es sobre", ". es sobre"),
+        ("más que", ", es"),
+        ("más que", ". es"),
+        ("no se trata de", ", sino de"),
+        ("no se trata de", ". sino de"),
+        ("no se trata solo de", ", sino"),
+        ("no se trata solo de", ". sino"),
+        ("no se trata solo de", ", sino de"),
+        ("deja de", ", empieza a"),
+        ("deja de", " y empieza a"),
+        ("no necesitas más", ", necesitas"),
+        ("no necesitas más", ". necesitas"),
+        ("ahí es donde", "entra en juego"),
+        ("es ahí donde", "entra en juego"),
+        ("no basta con", ", hay que"),
+        ("no basta con", ". hay que"),
+        ("dejar de ser", " y convertirse en"),
+        ("no debe ser", ", es"),
+        ("no debe ser", ". es"),
+        ("no es porque", ", es porque"),
+        ("no es porque", ". es porque"),
+        ("menos", ", más"),
+        ("menos", ". más"),
+    ],
 }
 
 
@@ -418,13 +501,20 @@ def features(groups, letters, cues, langs):
         first, rest = fmt(phrase).split(" ", 1)
         return f"ignore sub {first}' {rest} {suffix};"
 
+    # Every batch becomes its own calt lookup, chunked by estimated byte size:
+    # a single ChainContext subtable cannot exceed the 64KB GSUB offset limit,
+    # and long ES/PT templates make rule count a poor size proxy.
+    def weight(tokens):
+        return sum(len(t.split()) for t in tokens) + 12
+
+    def fits(chunk, pattern_tokens):
+        return sum(weight(t) for t in chunk) + weight(pattern_tokens) * 2 < 40000
+
     def mark(pattern):
         tokens = pattern.split()
         yield "ignore sub " + " ".join(t + "'" for t in tokens) + " @word;"
         yield "sub " + " ".join(t + "' lookup Paint" for t in tokens) + ";"
 
-    # Each batch becomes its own calt lookup: a single lookup overflows the
-    # 64KB GSUB subtable limit once every template is merged.
     batches = []
 
     cue_lines = ["ignore sub @word @word';"]
@@ -435,26 +525,35 @@ def features(groups, letters, cues, langs):
         cue_lines.extend(mark(fmt(cue)))
     batches.append(cue_lines)
 
+    # The OTL repacker drops the last (largest) subtable of each contextual
+    # lookup at save time, so every length range emits one phantom extra
+    # length that gets dropped; the desired maximum survives.
     for lang in langs:
-        a_lines = []
+        chunk = []
         for prefix, suffix in FAMILIES_A[lang]:
             for sep in [", ", ". ", " — "]:
-                for length in range(1, 33):
+                for length in range(1, 20):
                     if prefix in EN_A_PREFIXES:
                         pattern = fmt(prefix + " not just ") + " " + "@gap " * length
                     else:
                         pattern = fmt(prefix) + " " + "@gap " * length
-                    a_lines.extend(list(mark(pattern + fmt(sep + suffix))))
-        batches.append(a_lines)
+                    lines = list(mark(pattern + fmt(sep + suffix)))
+                    if chunk and not fits(chunk, lines):
+                        batches.append(chunk)
+                        chunk = []
+                    chunk.extend(lines)
+        if chunk:
+            batches.append(chunk)
 
     for lang in langs:
         chunk = []
         for prefix, suffix in FAMILIES_B[lang]:
-            for length in range(1, 22):
-                chunk.extend(list(mark(fmt(prefix) + " " + "@gap " * length + fmt(suffix))))
-            if len(chunk) >= 900:
-                batches.append(chunk)
-                chunk = []
+            for length in range(1, 15):
+                lines = list(mark(fmt(prefix) + " " + "@gap " * length + fmt(suffix)))
+                if chunk and not fits(chunk, lines):
+                    batches.append(chunk)
+                    chunk = []
+                chunk.extend(lines)
         if chunk:
             batches.append(chunk)
 
@@ -474,11 +573,11 @@ def build_variant(variant, langs):
         del font[tag]
     set_names(font, "" if variant == "all" else " " + SUFFIX[variant])
     cmap = font.getBestCmap()
-    accents = "áàâãéêíóôõúüç"
+    accents = "áàâãéêíóôõúüçñ"
     groups = {
         c: sorted({cmap[ord(v)] for v in variants})
         for c, variants in [(c, c + c.upper()) for c in ascii_lowercase + accents]
-        + [(c, c) for c in " ,.-?!—:0123456789;"]
+        + [(c, c) for c in " ,.-?!—:0123456789;¡¿"]
         + [("'", "'’"), ('"', "'“”'")]
     }
     letters = {g for c in ascii_lowercase + accents for g in groups[c]}
@@ -534,9 +633,9 @@ def main():
     # can pick a lighter file with only their language's phrase rules.
     import sys
 
-    chosen = sys.argv[1:] or ["all", "pt-BR", "en"]
+    chosen = sys.argv[1:] or ["all", "pt-BR", "en", "es"]
     for variant in chosen:
-        langs = ["pt-BR", "en"] if variant == "all" else [variant]
+        langs = ["pt-BR", "en", "es"] if variant == "all" else [variant]
         build_variant(variant, langs)
 
 
