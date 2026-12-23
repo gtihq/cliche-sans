@@ -14,8 +14,8 @@ O build gera três variantes da mesma fonte, diferindo apenas nas regras de fras
 
 | Arquivo | Regras de frases | Use quando |
 | --- | --- | --- |
-| [ClicheSans.ttf](dist/ClicheSans.ttf) | Inglês + português brasileiro (11.777 frases) | Você escreve nos dois idiomas |
-| [ClicheSans-BR.ttf](dist/ClicheSans-BR.ttf) | Só português brasileiro (2.861 frases) | Arquivo mais leve, só português |
+| [ClicheSans.ttf](dist/ClicheSans.ttf) | Inglês + português brasileiro (13.590 frases) | Você escreve nos dois idiomas |
+| [ClicheSans-BR.ttf](dist/ClicheSans-BR.ttf) | Só português brasileiro (4.674 frases) | Arquivo mais leve, só português |
 | [ClicheSans-EN.ttf](dist/ClicheSans-EN.ttf) | Só inglês (8.916 frases) | Arquivo mais leve, só inglês |
 
 Mesmos contornos, mesmo comportamento de sublinhado; frase de um idioma que o arquivo não carrega fica sem marca. WOFF2 acompanha cada TTF.

@@ -326,6 +326,19 @@ FAMILIES_B = {
         ("não é", ". mas sim"),
         ("não é", ", e sim"),
         ("não é", ". e sim"),
+        ("não é", ", é"),
+        ("não é", ". é"),
+        ("não são", ", são"),
+        ("não são", ". são"),
+        ("não são", ", e sim"),
+        ("não era", ", era"),
+        ("não era", ". era"),
+        ("não eram", ", eram"),
+        ("não será", ", será"),
+        ("não são apenas", "são"),
+        ("não são apenas", ". são"),
+        ("não eram apenas", "eram"),
+        ("não será apenas", "será"),
         ("não é apenas", ", mas também"),
         ("não é apenas", ". mas também"),
         ("não é apenas", " mas também"),
@@ -401,41 +414,54 @@ def features(groups, letters, cues, langs):
         + " ".join(n + ".flag" for n in names)
         + "]; } Paint;"
     )
-    yield "feature calt { lookup Contrast useExtension {"
-    yield "ignore sub @word @word';"
-
     def guard(phrase, suffix):
         first, rest = fmt(phrase).split(" ", 1)
         return f"ignore sub {first}' {rest} {suffix};"
-
-    for cue in cues:
-        if cue[-1].isalpha():
-            yield guard(cue, fmt(" ") + " @word")
 
     def mark(pattern):
         tokens = pattern.split()
         yield "ignore sub " + " ".join(t + "'" for t in tokens) + " @word;"
         yield "sub " + " ".join(t + "' lookup Paint" for t in tokens) + ";"
 
+    # Each batch becomes its own calt lookup: a single lookup overflows the
+    # 64KB GSUB subtable limit once every template is merged.
+    batches = []
+
+    cue_lines = ["ignore sub @word @word';"]
     for cue in cues:
-        yield from mark(fmt(cue))
-    for prefix, suffix in [pair for lang in langs for pair in FAMILIES_A[lang]]:
-        for sep in [", ", ". ", " — "]:
-            for length in range(1, 33):
-                if prefix in EN_A_PREFIXES:
-                    pattern = fmt(prefix + " not just ") + " " + "@gap " * length
-                else:
-                    pattern = fmt(prefix) + " " + "@gap " * length
-                yield from mark(pattern + fmt(sep + suffix))
-    yield "} Contrast; } calt;"
-    # Family B lives in one lookup per language: a single calt lookup
-    # overflows the 64KB GSUB subtable limit once every template is merged.
-    for i, lang in enumerate(langs):
-        yield f"feature calt {{ lookup Contrast{2 + i} useExtension {{"
+        if cue[-1].isalpha():
+            cue_lines.append(guard(cue, fmt(" ") + " @word"))
+    for cue in cues:
+        cue_lines.extend(mark(fmt(cue)))
+    batches.append(cue_lines)
+
+    for lang in langs:
+        a_lines = []
+        for prefix, suffix in FAMILIES_A[lang]:
+            for sep in [", ", ". ", " — "]:
+                for length in range(1, 33):
+                    if prefix in EN_A_PREFIXES:
+                        pattern = fmt(prefix + " not just ") + " " + "@gap " * length
+                    else:
+                        pattern = fmt(prefix) + " " + "@gap " * length
+                    a_lines.extend(list(mark(pattern + fmt(sep + suffix))))
+        batches.append(a_lines)
+
+    for lang in langs:
+        chunk = []
         for prefix, suffix in FAMILIES_B[lang]:
             for length in range(1, 22):
-                yield from mark(fmt(prefix) + " " + "@gap " * length + fmt(suffix))
-        yield f"}} Contrast{2 + i}; }} calt;"
+                chunk.extend(list(mark(fmt(prefix) + " " + "@gap " * length + fmt(suffix))))
+            if len(chunk) >= 900:
+                batches.append(chunk)
+                chunk = []
+        if chunk:
+            batches.append(chunk)
+
+    for i, lines in enumerate(batches):
+        yield f"feature calt {{ lookup Contrast{i} useExtension {{"
+        yield from lines
+        yield f"}} Contrast{i}; }} calt;"
     yield "@run = [" + " ".join(names) + "];"
     yield "feature calt { lookup KeepContext { sub @run @run' by @run; } KeepContext; } calt;"
 
