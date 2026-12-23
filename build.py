@@ -22,45 +22,60 @@ out = Path("dist")
 out.mkdir(exist_ok=True)
 
 
-def learned_pairs():
+LANGS = {"pt-BR": source / "pt-BR", "en": source / "en"}
+SUFFIX = {"pt-BR": "BR", "en": "EN"}
+
+
+def learned_pairs(langs):
     # Two categorical features, with add-one smoothing and equal class priors.
-    for block in (source / "training.txt").read_text(encoding="utf-8").strip().split("\n\n"):
-        labels, left, right = zip(*(line.split() for line in block.splitlines()))
+    for lang in langs:
+        dir = LANGS[lang]
+        for block in (dir / "training.txt").read_text(encoding="utf-8").strip().split(
+            "\n\n"
+        ):
+            labels, left, right = zip(*(line.split() for line in block.splitlines()))
 
-        def weights(values, labels=labels):
-            counts = Counter(zip(labels, values))
-            size = len(set(values))
+            def weights(values, labels=labels):
+                counts = Counter(zip(labels, values))
+                size = len(set(values))
 
-            def probability(label, token):
-                return (counts[label, token] + 1) / (labels.count(label) + size)
+                def probability(label, token):
+                    return (counts[label, token] + 1) / (labels.count(label) + size)
 
-            return {v: log(probability("+", v) / probability("-", v)) for v in values}
+                return {
+                    v: log(probability("+", v) / probability("-", v)) for v in values
+                }
 
-        for (a, x), (b, y) in product(weights(left).items(), weights(right).items()):
-            if x + y >= 1.1:
-                yield a + " " + b
-
-
-def phrases():
-    yield from (source / "mined.txt").read_text(encoding="utf-8").splitlines()
-    yield from (source / "cues.txt").read_text(encoding="utf-8").splitlines()
-    for line in (source / "phrases.txt").read_text(encoding="utf-8").splitlines():
-        parts = re.split(r"[{}]", line)
-        for combination in product(*(p.split("|") for p in parts)):
-            yield "".join(combination)
+            for (a, x), (b, y) in product(
+                weights(left).items(), weights(right).items()
+            ):
+                if x + y >= 1.1:
+                    yield a + " " + b
 
 
-def set_names(font):
+def phrases(langs):
+    for lang in langs:
+        dir = LANGS[lang]
+        yield from (dir / "mined.txt").read_text(encoding="utf-8").splitlines()
+        yield from (dir / "cues.txt").read_text(encoding="utf-8").splitlines()
+        for line in (dir / "phrases.txt").read_text(encoding="utf-8").splitlines():
+            parts = re.split(r"[{}]", line)
+            for combination in product(*(p.split("|") for p in parts)):
+                yield "".join(combination)
+
+
+def set_names(font, variant=""):
+    family = "Clichê Sans" + variant
     names = font["name"]
     names.names = [n for n in names.names if n.nameID in (0, 13, 14)]
     for i, value in {
-        1: "Clichê Sans",
+        1: family,
         2: "Regular",
-        3: "Clichê Sans Regular 1.000",
-        4: "Clichê Sans Regular",
+        3: f"{family} Regular 1.000",
+        4: f"{family} Regular",
         5: "Version 1.000",
-        6: "ClicheSans-Regular",
-        10: "Marca clichês de IA em texto em português brasileiro. Projeto GTI.",
+        6: "ClicheSans" + re.sub(r"[^A-Za-z]", "", variant) + "-Regular",
+        10: "Marca clichês de IA enquanto você digita. Projeto GTI.",
     }.items():
         names.setName(value, i, 3, 1, 0x409)
 
@@ -163,50 +178,176 @@ def dictionary(font, groups, words, letters):
     )
 
 
-CUES = [
-    "a boa notícia",
-    "a má notícia",
-    "a lição aqui",
-    "o que levar disso",
-    "o pulo do gato",
-    "o detalhe é que",
-    "o segredo está em",
-    "o takeaway",
-    "a beleza disso",
-    "a beleza está em",
-    "a mágica acontece quando",
-    "prepare-se",
-    "vamos mergulhar",
-    "vamos desvendar",
-    "imagine só",
-    "pense assim",
-    "considere o seguinte",
-    "veja bem",
-    "leia novamente",
-    "leia de novo",
-    "pense novamente",
-    "repense isso",
-    "ponto final",
-    "achou estranho?",
-    "achou familiar?",
-    "soa familiar?",
-    "mas espere, tem mais",
-    "sem rodeios",
-    "sem mais delongas",
-    "vou ser direto",
-    "sendo sincero",
-    "sendo honesto",
-    "verdade seja dita",
-    "só cresce",
-    "veio para ficar",
-    "não é mais opcional",
-    "vamos juntos nessa jornada",
-    "embarque nesta jornada",
-    "embarque nesta aventura",
-]
+CUES = {
+    "pt-BR": [
+        "a boa notícia",
+        "a má notícia",
+        "a lição aqui",
+        "o que levar disso",
+        "o pulo do gato",
+        "o detalhe é que",
+        "o segredo está em",
+        "o takeaway",
+        "a beleza disso",
+        "a beleza está em",
+        "a mágica acontece quando",
+        "prepare-se",
+        "vamos mergulhar",
+        "vamos desvendar",
+        "imagine só",
+        "pense assim",
+        "considere o seguinte",
+        "veja bem",
+        "leia novamente",
+        "leia de novo",
+        "pense novamente",
+        "repense isso",
+        "ponto final",
+        "achou estranho?",
+        "achou familiar?",
+        "soa familiar?",
+        "mas espere, tem mais",
+        "sem rodeios",
+        "sem mais delongas",
+        "vou ser direto",
+        "sendo sincero",
+        "sendo honesto",
+        "verdade seja dita",
+        "só cresce",
+        "veio para ficar",
+        "não é mais opcional",
+        "vamos juntos nessa jornada",
+        "embarque nesta jornada",
+        "embarque nesta aventura",
+        "e isso muda tudo",
+        "e não é para menos",
+        "e é exatamente esse o ponto",
+        "faz toda a diferença",
+        "está longe de ser apenas",
+        "não é por acaso que",
+        "a pergunta que fica é",
+        "o grande diferencial é",
+        "vai muito além de",
+        "respire fundo",
+        "você não está sozinho",
+        "você não está sozinha",
+        "não tenha medo de errar",
+        "não tenha medo de experimentar",
+        "não tenha medo de falhar",
+        "sem medo de errar",
+        "não existe erro, existe aprendizado",
+        "não existe fracasso, existe aprendizado",
+        "o erro é parte do processo",
+        "errar faz parte do processo",
+        "cada erro é uma oportunidade de aprendizado",
+    ],
+    "en": [
+        "here's the thing",
+        "the best part?",
+        "the best part",
+        "read that again",
+        "buckle up",
+        "let's dive in",
+        "the good news",
+        "the bad news",
+        "let that sink in",
+        "here's the catch",
+        "the bottom line",
+        "the key takeaway",
+        "the takeaway",
+        "think again",
+        "picture this",
+        "imagine this",
+        "full stop",
+    ],
+}
 
 
-def features(groups, letters):
+FAMILIES_A = {
+    "pt-BR": [
+        ("não é apenas", "é"),
+        ("não é apenas", ". é"),
+        ("não é apenas", "e sim"),
+        ("não é apenas", ". e sim"),
+        ("não é somente", "é"),
+        ("não é somente", ". é"),
+        ("não é só", "é"),
+        ("não é só", ". é"),
+        ("não se trata apenas de", "trata-se de"),
+        ("não se trata apenas de", ". trata-se de"),
+        ("não se trata de", "trata-se de"),
+        ("não se trata de", ". trata-se de"),
+        ("isso não é", "é"),
+        ("isso não é", ". é"),
+    ],
+    "en": [
+        ("it's", "it's"),
+        ("it is", "it is"),
+        ("is", "it is"),
+        ("it's", "it is"),
+        ("it is", "it's"),
+        ("is", "it's"),
+    ],
+}
+EN_A_PREFIXES = ("it's", "it is", "is")
+
+FAMILIES_B = {
+    "pt-BR": [
+        ("você não precisa de mais", ", você precisa"),
+        ("você não precisa de mais", ". você precisa"),
+        ("não precisamos de mais", ", precisamos"),
+        ("não precisamos de mais", ". precisamos"),
+        ("é aí que", "entra em cena"),
+        ("é aí que", "entra em jogo"),
+        ("aqui é onde", "entra em cena"),
+        ("aqui é onde", "entra em jogo"),
+        ("pare de", ", comece a"),
+        ("pare de", " e comece a"),
+        ("não é", ", mas sim"),
+        ("não é", ". mas sim"),
+        ("não é", ", e sim"),
+        ("não é", ". e sim"),
+        ("não é apenas", ", mas também"),
+        ("não é apenas", ". mas também"),
+        ("não é apenas", " mas também"),
+        ("não é sobre", ", é sobre"),
+        ("não é sobre", ". é sobre"),
+        ("mais do que", ", é"),
+        ("mais do que", ". é"),
+        ("não apenas", ", mas também"),
+        ("não basta", ", é preciso"),
+        ("não basta", ". é preciso"),
+        ("não é porque", ", é porque"),
+        ("não é porque", ". é porque"),
+        ("não é aquele que", ", é aquele que"),
+        ("não é aquele que", ". é aquele que"),
+        ("isso não significa que", ", e sim que"),
+        ("isso não significa que", ". e sim que"),
+        ("em vez de", ", devemos"),
+        ("em vez de", ". devemos"),
+        ("menos", ", mais"),
+        ("menos", ". mais"),
+        ("deixou de ser", " e se tornou"),
+        ("não deve ser", ", é"),
+        ("não deve ser", ". é"),
+    ],
+    "en": [
+        ("you don't need more ", ", you need"),
+        ("that's where ", " comes into play"),
+        ("this is where ", " comes into play"),
+        ("where ", " comes into play"),
+        ("stop ", ", start"),
+        ("stop ", " and start"),
+        ("it's not about ", ", it's about"),
+        ("it's not about ", ". it's about"),
+        ("this isn't ", ", it's"),
+        ("it's not ", ", it's"),
+        ("it's not ", ". it's"),
+    ],
+}
+
+
+def features(groups, letters, cues, langs):
     names = sorted(set().union(*groups.values()))
 
     def fmt(chars):
@@ -236,7 +377,7 @@ def features(groups, letters):
         first, rest = fmt(phrase).split(" ", 1)
         return f"ignore sub {first}' {rest} {suffix};"
 
-    for cue in CUES:
+    for cue in cues:
         if cue[-1].isalpha():
             yield guard(cue, fmt(" ") + " @word")
 
@@ -245,59 +386,35 @@ def features(groups, letters):
         yield "ignore sub " + " ".join(t + "'" for t in tokens) + " @word;"
         yield "sub " + " ".join(t + "' lookup Paint" for t in tokens) + ";"
 
-    for cue in CUES:
+    for cue in cues:
         yield from mark(fmt(cue))
-    for prefix, suffix in [
-        ("não é apenas", "é"),
-        ("não é apenas", ". é"),
-        ("não é apenas", "e sim"),
-        ("não é apenas", ". e sim"),
-        ("não é somente", "é"),
-        ("não é somente", ". é"),
-        ("não é só", "é"),
-        ("não é só", ". é"),
-        ("não se trata apenas de", "trata-se de"),
-        ("não se trata apenas de", ". trata-se de"),
-        ("não se trata de", "trata-se de"),
-        ("não se trata de", ". trata-se de"),
-        ("isso não é", "é"),
-        ("isso não é", ". é"),
-    ]:
+    for prefix, suffix in [pair for lang in langs for pair in FAMILIES_A[lang]]:
         for sep in [", ", ". ", " — "]:
             for length in range(1, 33):
-                yield from mark(
-                    fmt(prefix) + " " + "@gap " * length + fmt(sep + suffix)
-                )
-    for prefix, suffix in [
-        ("você não precisa de mais", ", você precisa"),
-        ("você não precisa de mais", ". você precisa"),
-        ("não precisamos de mais", ", precisamos"),
-        ("não precisamos de mais", ". precisamos"),
-        ("é aí que", "entra em cena"),
-        ("é aí que", "entra em jogo"),
-        ("aqui é onde", "entra em cena"),
-        ("aqui é onde", "entra em jogo"),
-        ("pare de", ", comece a"),
-        ("pare de", " e comece a"),
-        ("não é", ", mas sim"),
-        ("não é", ". mas sim"),
-        ("não é", ", e sim"),
-        ("não é", ". e sim"),
-    ]:
-        for length in range(2, 29):
-            yield from mark(fmt(prefix) + " " + "@gap " * length + fmt(suffix))
+                if prefix in EN_A_PREFIXES:
+                    pattern = fmt(prefix + " not just ") + " " + "@gap " * length
+                else:
+                    pattern = fmt(prefix) + " " + "@gap " * length
+                yield from mark(pattern + fmt(sep + suffix))
     yield "} Contrast; } calt;"
+    # Family B lives in its own lookup: a single calt lookup overflowed the
+    # 64KB GSUB subtable limit once both languages' templates were merged.
+    yield "feature calt { lookup Contrast2 useExtension {"
+    for prefix, suffix in [pair for lang in langs for pair in FAMILIES_B[lang]]:
+        for length in range(1, 29):
+            yield from mark(fmt(prefix) + " " + "@gap " * length + fmt(suffix))
+    yield "} Contrast2; } calt;"
     yield "@run = [" + " ".join(names) + "];"
     yield "feature calt { lookup KeepContext { sub @run @run' by @run; } KeepContext; } calt;"
 
 
-def main():
+def build_variant(variant, langs):
     font = TTFont(source / "inter-regular.ttf", recalcTimestamp=False)
     design(font)
     original, gdef = font["GPOS"], font["GDEF"]
     for tag in ("GSUB", "GPOS", "STAT"):
         del font[tag]
-    set_names(font)
+    set_names(font, "" if variant == "all" else " " + SUFFIX[variant])
     cmap = font.getBestCmap()
     accents = "áàâãéêíóôõúüç"
     groups = {
@@ -309,39 +426,56 @@ def main():
     letters = {g for c in ascii_lowercase + accents for g in groups[c]}
     underlines(font, set().union(*groups.values()))
     font.getReverseGlyphMap(rebuild=True)
-    addOpenTypeFeaturesFromString(font, "\n".join(features(groups, letters)))
+    cues = [c for lang in langs for c in CUES[lang]]
+    addOpenTypeFeaturesFromString(
+        font, "\n".join(features(groups, letters, cues, langs))
+    )
     gsub = font["GSUB"].table
-    learned = set(learned_pairs())
-    words = (set(phrases()) | learned) - set(CUES)
-    print(len(words), "phrases including", len(learned), "scored pairs")
+    learned = set(learned_pairs(langs))
+    words = (set(phrases(langs)) | learned) - set(cues)
+    print(f"[{variant}] {len(words)} phrases including {len(learned)} scored pairs")
     lookups = gsub.LookupList.Lookup
     assert lookups[0].LookupType == 1
     gsub.FeatureList.FeatureRecord[0].Feature.LookupListIndex.insert(1, len(lookups))
     lookups.append(
         dictionary(font, groups, words, letters | {g + ".flag" for g in letters})
     )
-    model = json.loads((source / "model.json").read_text(encoding="utf-8"))
     font["GDEF"] = gdef
     restore_layout(font, original)
-    model = json.loads((source / "model.json").read_text(encoding="utf-8"))
-    compile_score(font, model["weights"], "ss01")
-    compile_score(font, model["weights"], "ss02")
-    compile_score(font, model["weights"], "ss03")
+    # The passage scorer is distilled on Portuguese passages, so only the
+    # combined build carries it; language-specific builds ship underlines only.
+    if variant == "all":
+        model = json.loads((source / "model.json").read_text(encoding="utf-8"))
+        compile_score(font, model["weights"], "ss01")
+        compile_score(font, model["weights"], "ss02")
+        compile_score(font, model["weights"], "ss03")
+        demo = out / "index.html"
+        html = demo.read_text(encoding="utf-8")
+        cutoffs = {
+            "fontCutoff": model["threshold"],
+            "rankCutoff": model["rankCutoff"],
+            "conservativeCutoff": model["conservativeCutoff"],
+        }
+        for key, value in cutoffs.items():
+            html = re.sub(rf"{key} = -?\d+", f"{key} = {value}", html)
+        demo.write_text(html, encoding="utf-8")
     font["head"].fontRevision = 1.0
-    demo = out / "index.html"
-    html = demo.read_text(encoding="utf-8")
-    cutoffs = {
-        "fontCutoff": model["threshold"],
-        "rankCutoff": model["rankCutoff"],
-        "conservativeCutoff": model["conservativeCutoff"],
-    }
-    for key, value in cutoffs.items():
-        html = re.sub(rf"{key} = -?\d+", f"{key} = {value}", html)
-    demo.write_text(html, encoding="utf-8")
-    font.save(out / "ClicheSans.ttf")
+    suffix = "" if variant == "all" else "-" + SUFFIX[variant]
+    font.save(out / f"ClicheSans{suffix}.ttf")
     font.flavor = "woff2"
-    font.save(out / "ClicheSans.woff2")
+    font.save(out / f"ClicheSans{suffix}.woff2")
     shutil.copy(source / "Inter-OFL.txt", out / "OFL.txt")
+
+
+def main():
+    # Defaults to building the combined font plus one per language so users
+    # can pick a lighter file with only their language's phrase rules.
+    import sys
+
+    chosen = sys.argv[1:] or ["all", "pt-BR", "en"]
+    for variant in chosen:
+        langs = ["pt-BR", "en"] if variant == "all" else [variant]
+        build_variant(variant, langs)
 
 
 if __name__ == "__main__":

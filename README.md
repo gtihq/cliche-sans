@@ -1,16 +1,30 @@
 # Clichê Sans
 
-**Uma fonte que sublinha clichês de IA enquanto você digita, em português.**
+**A font that underlines AI clichés while you type, in English and Brazilian Portuguese.**
 
-Digite **a verdade é que** e a frase ganha uma linha vermelha ondulada. Escreva **não é apenas uma ferramenta, é um hábito** e o trecho inteiro é marcado. Cole um rascunho no [editor offline](dist/index.html), veja as frases de efeito e decida o que soa como você.
+Type **let that sink in** and the phrase gets a red squiggle. Write **it's not just a tool, it's a habit** or **não é apenas uma ferramenta, é um hábito** and the whole span gets underlined. Paste a draft into the [offline editor](dist/index.html), spot the stock phrases, and decide what sounds like you.
 
-A marcação acontece com alternates contextuais OpenType (GSUB `calt`), dentro do renderizador de texto: sem JavaScript, sem análise no servidor, sem nada saindo do seu computador.
+The marking happens with OpenType contextual alternates (GSUB `calt`), inside the text renderer: no JavaScript, no server, nothing leaves your machine.
 
-## Instalar
+> 🇧🇷 Leia em português: [README.pt-BR.md](README.pt-BR.md)
 
-**No computador**, baixe [ClicheSans.ttf](dist/ClicheSans.ttf), abra o arquivo e escolha **Instalar**. Selecione o texto num editor que suporte alternates contextuais (o Chrome no macOS é a referência testada) e troque a fonte para Clichê Sans. Volte à fonte habitual quando terminar.
+## Which font to pick
 
-**Na web**, sirva [ClicheSans.woff2](dist/ClicheSans.woff2) junto da sua folha de estilo.
+The build produces three variants of the same typeface, differing only in which phrase rules they carry:
+
+| File | Phrase rules | Use it when |
+| --- | --- | --- |
+| [ClicheSans.ttf](dist/ClicheSans.ttf) | English + Brazilian Portuguese (11,537 phrases) | You write in both languages |
+| [ClicheSans-BR.ttf](dist/ClicheSans-BR.ttf) | Brazilian Portuguese only (2,617 phrases) | Lighter file, Portuguese only |
+| [ClicheSans-EN.ttf](dist/ClicheSans-EN.ttf) | English only (8,920 phrases) | Lighter file, English only |
+
+Same outlines, same underline behavior; a phrase in a language the file does not carry stays unmarked. WOFF2 files ship alongside every TTF.
+
+## Install
+
+**On your computer**, download a TTF, open it, and choose **Install**. Select text in an editor that supports contextual alternates (Chrome on macOS is the tested reference) and switch the font to Clichê Sans. Switch back to your usual typeface when you're done. Install two variants side by side if you want both.
+
+**On the web**, serve the WOFF2 beside your stylesheet.
 
 ```css
 @font-face {
@@ -18,7 +32,7 @@ A marcação acontece com alternates contextuais OpenType (GSUB `calt`), dentro 
   src: url("./ClicheSans.woff2") format("woff2");
 }
 
-.rascunho {
+.draft {
   font-family: "Clichê Sans", sans-serif;
   font-feature-settings: "calt" 1;
   letter-spacing: normal;
@@ -26,49 +40,56 @@ A marcação acontece com alternates contextuais OpenType (GSUB `calt`), dentro 
 }
 ```
 
-Alguns aplicativos desativam alternates contextuais, quebram frases na quebra de linha ou desenham o sublinhado em monocromático. Teste no navegador antes de confiar no editor.
+Some apps disable contextual alternates, split phrases at line breaks, or draw the underline in monochrome. Test in the browser before trusting an editor.
 
-## Editor offline
+## Offline editor
 
-Abra `dist/index.html` no Chrome. A página conta palavras, mantém o rascunho no navegador e faz a checagem de estilo localmente:
+Open `dist/index.html` in Chrome. The page counts words, keeps drafts in the browser, and checks style locally:
 
-- o editor mede, com uma cópia oculta do texto, a diferença de largura com o conjunto estilístico ativado e desativado;
-- o peso aprendido de cada sequência de caracteres soma um score, comparado ao corte do modo escolhido;
-- três modos: **Fonte** (padrão), **Fonte · sensível** e **Fonte · conservador**;
-- a checagem cobre as primeiras 160 palavras de textos com 45 palavras ou mais; textos menores ainda ganham sublinhados.
+- the editor measures a hidden copy of your text with the stylistic set on and off;
+- the learned weight of each character sequence adds up to a score, compared against the chosen mode's cutoff;
+- three modes: **Fonte** (default), **Fonte · sensível** and **Fonte · conservador**;
+- the check covers the first 160 words of drafts of 45 words or more; shorter drafts still get underlines.
 
-Nem uma marca nem um score provam autoria: são pistas de estilo, nunca evidência. O score pode discordar dos sublinhados.
+**The passage scorer is distilled on Brazilian Portuguese passages** and its cutoffs apply to Portuguese text; underlines work in both languages. Neither a mark nor a score proves authorship: they are style cues, never evidence. A score can disagree with the underlines.
 
-## Como funciona
+## How it works
 
-- **Sublinhados.** O compilador (`build.py`) expande templates curados, combina pares rotulados com um modelo Naive Bayes e gera regras GSUB que trocam cada glifo pela versão pintada com a linha vermelha (COLR, com fallback monocromático).
-- **Scorer de passagem.** Os conjuntos ss01-ss03 carregam pesos inteiros por n-grama de caracteres, destilados sobre um corpus rotulado em português brasileiro (`training/corpus.py`): passagens de registro "humano" e registro "IA" nos mesmos tópicos, para que o modelo aprenda estilo e não assunto. Os cortes foram calibrados em passagens de validação e num conjunto de avaliação escrito à mão (`training/holdout.py`).
-- **Fonte base.** Os contornos vêm da [Inter](https://github.com/rsms/inter) sob a [SIL Open Font License](dist/OFL.txt), com kerning e âncoras de marcas preservados para as versões simples e sublinhadas de cada letra.
+- **Underlines.** The compiler (`build.py`) expands curated templates, combines labeled pairs with a small Naive Bayes model, and emits GSUB rules that swap each glyph for a painted copy (COLR red line, with a monochrome fallback). Phrase data lives per language under `source/<lang>/`.
+- **Structural templates.** Beyond fixed phrases, families of rules catch open-ended patterns: "não é apenas X, é Y", "não é sobre X, é sobre Y", "não apenas X, mas também Y", "it's not just X, it's Y", "you don't need more X, you need Y", "menos X, mais Y" and dozens more, with wildcard middles.
+- **Passage scorer.** Sets ss01-ss03 carry integer weights per character n-gram, distilled over a labeled Brazilian Portuguese corpus (`training/corpus.py`): "human" and "ai" register passages sharing the same topics, so the model learns style rather than subject. Cutoffs are calibrated on held-out passages and a hand-written evaluation set (`training/holdout.py`).
+- **Base face.** Outlines come from [Inter](https://github.com/rsms/inter) under the [SIL Open Font License](dist/OFL.txt), with kerning and mark anchors preserved for both the plain and underlined versions of every glyph.
 
-## Verificação
+## Verification
 
-| Teste | Resultado |
+All checks run with HarfBuzz against the compiled fonts ([eval/](eval/)):
+
+| Check | Result |
 | --- | --- |
-| 16 frases com clichês de IA (HarfBuzz, shaping) | 16 marcadas |
-| 32 frases de texto humano corrente | 0 marcações |
-| 8 passagens de avaliação estilo IA, escritas à mão | 8 acima do corte |
-| 8 passagens humanas de avaliação, escritas à mão | 0 acima do corte |
-| Score do GPOS vs. score em Python (HarfBuzz) | igual em todas as passagens |
+| 16 cliché sentences in both languages | all marked |
+| 5 clean human sentences in both languages | 0 marks |
+| 32 ordinary human sentences (PT) | 0 false alarms |
+| 8 hand-written AI-style passages (PT, held out) | 8 above cutoff |
+| 8 hand-written human passages (PT, held out) | 0 above cutoff |
+| Compiled GPOS score vs. Python score | identical on every passage |
+| Per-language isolation (EN rules in the BR font, and vice versa) | 0 cross-firings |
 
-Os detalhes estão em [eval/shaping_check.py](eval/shaping_check.py), [eval/false_alarm_check.py](eval/false_alarm_check.py), [eval/holdout.py](eval/holdout.py) e [eval/scorer_check.py](eval/scorer_check.py).
+## Build
 
-## Compilar
-
-Use Python 3.12 ou mais recente.
+Use Python 3.12 or newer.
 
 ```sh
 python -m venv .venv
-.venv/Scripts/pip install -r requirements.txt      # Linux/macOS: .venv/bin/pip
-.venv/Scripts/python build.py                      # Linux/macOS: .venv/bin/python
+.venv/Scripts/pip install -r requirements.txt   # Linux/macOS: .venv/bin/pip
+.venv/Scripts/python build.py                   # Linux/macOS: .venv/bin/python
 ```
 
-O build lê `source/` e escreve `dist/ClicheSans.ttf`, `dist/ClicheSans.woff2` e reescreve os cortes em `dist/index.html`. Não precisa de GPU: os pesos do scorer estão salvos em `source/model.json`.
+`build.py` writes the combined font and one font per language. Pass a filter to build fewer: `python build.py all pt-BR`.
 
-Para re-destilar o scorer: `python training/distill.py` (gera `source/model.json` de novo a partir do corpus).
+- `source/<lang>/phrases.txt` — templates with `{a|b}` alternations
+- `source/<lang>/cues.txt` — literal phrases
+- `source/<lang>/training.txt` — labeled `+`/`-` word pairs for the Naive Bayes pass
+- `source/model.json` — the distilled scorer weights (Portuguese)
+- `training/distill.py` — refits and recalibrates the scorer from the corpus
 
-Para ampliar os clichês marcados: edite `source/phrases.txt` (templates com `{a|b}`), `source/cues.txt` (frases literais) e `source/training.txt` (pares rotulados `+`/`-`).
+To add a language: create `source/<lang>/` with the four text files and register it in `LANGS`, `SUFFIX`, `CUES`, `FAMILIES_A` and `FAMILIES_B` in `build.py`.
