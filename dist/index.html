@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clichê Sans — Experimente a fonte</title>
+<style>
+@font-face{font-family:Cliche;src:url(ClicheSans.woff2)}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(24px,6vw,76px) 6vw;max-width:1200px;background:#f7f7fa;color:#191917;font:16px/1.5 Arial,sans-serif}
+header,nav,footer,label,a{display:flex;align-items:center}
+header,nav,footer{justify-content:space-between;gap:12px}
+h1{margin:0;font-size:clamp(32px,6vw,76px);line-height:1;letter-spacing:-.075em}
+h1 span{text-decoration:underline wavy #fa2b40 .055em;text-underline-offset:.07em;text-decoration-skip-ink:none}
+a{color:inherit;text-decoration:none;gap:9px}
+header a{padding:12px 20px;background:#1f53ef;color:white;border-radius:36px;font-size:15px}
+header a:hover{background:#133496}
+p{margin:28px 0 45px;color:#595853;font-size:clamp(16px,2vw,20px);letter-spacing:-.025em}
+main{background:white;padding:clamp(19px,4vw,50px);box-shadow:0 4px 26px #40392608,0 1px 4px #3026070a;border-radius:18px}
+nav{flex-wrap:wrap}
+button,label,footer{font:14px Arial,sans-serif;color:#5c5a54}
+button,label{cursor:pointer}
+button{background:transparent;border:0;padding:9px 14px;border-radius:22px}
+button:hover{background:#f6f5f2}
+button[aria-pressed=true]{background:#eeede9;color:#191917}
+label{gap:8px}
+input{appearance:none;width:34px;height:20px;margin:0;border-radius:16px;background:#aaa;cursor:pointer;padding:3px}
+input:before{display:block;content:'';width:14px;height:14px;background:white;border-radius:50%}
+input:checked{background:#ed3625}
+input:checked:before{transform:translateX(14px)}
+#editor{font:17px/1.65 Cliche,sans-serif;font-kerning:normal;min-height:15em;margin:36px 0 24px;overflow-wrap:anywhere;white-space:pre-wrap;caret-color:#ed3625;outline:0}
+#editor:empty:before{content:attr(data-hint);color:#aaa}
+main:has(input:not(:checked)) #editor{font-feature-settings:"calt" 0}
+footer{line-height:1.5;flex-wrap:wrap}
+select{font:inherit;color:#191917;border:1px solid #dddcd8;border-radius:8px;padding:6px;background:white}
+small{display:block;color:#5c5a54;margin-top:8px}
+small a{display:inline;text-decoration:underline;text-underline-offset:3px}
+footer button{padding-right:0;white-space:nowrap}
+body>footer{margin-top:22px}
+footer a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){header a{padding:9px 13px;font-size:13px}p{margin:20px 0 25px}button{padding:8px 9px}nav{gap:16px}#editor{margin:22px 0}footer,button,label{font-size:13px}body>footer{align-items:flex-start}footer a{white-space:nowrap}}
+summary{width:fit-content;cursor:pointer;color:#1746c7;font-weight:600}
+details{margin:28px 0 12px}
+#editor:focus-visible{outline:2px solid #1f53ef;outline-offset:6px;border-radius:5px}
+@media(max-width:450px){body{padding:24px 4vw}#examples{display:flex;flex-wrap:wrap}#examples button{padding:8px}h1{font-size:29px}}
+</style>
+<header><h1><span>Clichê</span> Sans</h1><a href="ClicheSans.ttf" download><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1v10m-4-4 4 4 4-4M1 11v4h14v-4"/></svg>Baixar TTF</a></header>
+<p>Uma fonte que sublinha clichês de IA enquanto você digita. Edite a anotação abaixo.</p>
+<main>
+<nav><div id="examples"><button>Nota</button><button>E-mail</button><button>Post</button><button>Tech</button></div>
+<label><input type="checkbox" checked>Sublinhados</label></nav>
+<div id="editor" contenteditable="plaintext-only" role="textbox" aria-label="Experimente a Clichê Sans" aria-multiline="true" spellcheck="false" data-hint="Digite ou cole seu texto aqui…"></div>
+<footer><label>Verificar com <select id="model"><option value="rank">Fonte</option><option value="font">Fonte · sensível</option><option value="conservative">Fonte · conservador</option></select></label><output aria-live="polite">Cole 45 palavras ou mais para uma checagem de estilo.</output><button id="erase">Limpar texto</button></footer>
+</main>
+<footer><span>Pistas de estilo não provam autoria. <span id="risk"></span></span><a href="ClicheSans.woff2" download>Baixar WOFF2</a></footer>
+<small>Scorer de passagem destilado sobre um corpus rotulado em português brasileiro. Tudo roda offline. Só a fonte controla os sublinhados.</small>
+<details>
+<summary>Como a checagem funciona</summary>
+<small>O editor mede, localmente, a diferença de largura de uma cópia oculta do seu texto com o conjunto estilístico ativado e desativado. O peso aprendido de cada sequência de caracteres soma para um score; o score é comparado ao corte do modo escolhido. A checagem cobre as primeiras 160 palavras de textos com 45 palavras ou mais. O score pode discordar dos sublinhados: eles marcam frases, o score mede o tom do trecho inteiro.</small>
+</details>
+<script>
+const samples = [
+  "Prezado cliente,\nEm um mundo cada vez mais conectado, a sua opinião é essencial para a melhoria contínua dos nossos serviços. Vale ressaltar que ouvimos atentamente cada feedback.",
+  "Olá, Ana,\nEspero que esteja tudo bem. Estou entrando em contato para alinhar os próximos passos. Não é apenas uma questão de prazo, é uma questão de qualidade. Fico à disposição para qualquer dúvida e aguardo o seu retorno.",
+  "A verdade é que ninguém te conta isto.\nPrepare-se: o pulo do gato está nos detalhes. Não é exagero dizer que três meses de consistência valem mais que três anos de intenção.",
+  "Neste artigo, vamos explorar como estruturar um projeto de dados de ponta a ponta. Em um cenário em constante evolução, insights acionáveis e decisões baseadas em dados fazem toda a diferença. Turbine seus resultados com uma abordagem holística que integra pessoas, processos e tecnologia."
+]
+const box = document.querySelector('#editor')
+const buttons = [...document.querySelectorAll('#examples button')]
+const meter = document.createElement('span')
+meter.style.cssText = "position:fixed;top:0;left:0;visibility:hidden;white-space:pre;font:2048px/1 Cliche;font-kerning:none;pointer-events:none"
+document.body.append(meter)
+function cleanPassage(input) {
+  return input.trim().split(/\s+/,160).join(' ').replaceAll('’', "'").replaceAll('\\n',' ').replace(/[0-9]+/g,'0').replace(/[^\p{L}0 ,.'?!:;-]+/gu,' ').replace(/ +/g,' ').trim()
+}
+const rankCutoff = 18791
+const fontCutoff = 11888
+const conservativeCutoff = 28762
+function scoreDocument(text, feature='ss01') {
+  text = ' ' + text + ' '
+  meter.textContent = text
+  meter.style.fontFeatureSettings = '"calt" 0,"ss01" 0'
+  const base = meter.getBoundingClientRect().width
+  meter.style.fontFeatureSettings = `"calt" 0,"${feature}" 1`
+  const delta = meter.getBoundingClientRect().width - base
+  meter.textContent = ""
+  return delta
+}
+const result = document.querySelector('output')
+const model = document.querySelector('#model')
+let pending, revision = 0
+const humanFlags = {rank: 0.0, font: 0.0, conservative: 0.0}
+function showRisk() {
+  const rate = humanFlags[model.value]
+  document.querySelector('#risk').textContent = rate
+    ? 'Este modo marcou ' + rate + '% das passagens humanas na nossa verificação em português.'
+    : 'Este modo não marcou nenhuma das passagens humanas da nossa verificação em português.'
+}
+model.onchange = () => { showRisk(); updateScore() }
+showRisk()
+function updateScore() {
+  const current = ++revision
+  clearTimeout(pending)
+  pending = setTimeout(async () => {
+    await document.fonts.ready
+    if (current !== revision) return
+    const words = box.innerText.trim().split(/\s+/,161)
+    if (words.length < 45) {
+      result.textContent = 'Cole 45 palavras ou mais para uma checagem de estilo.'
+      return
+    }
+    const suffix = words.length > 160 ? ' · primeiras 160 palavras' : ''
+    const text = cleanPassage(box.innerText)
+    if (text.length > 8000 || text.split(' ').length < 40 || !document.fonts.check('16px Cliche') || scoreDocument('o') === 0) {
+      result.textContent = 'Checagem de estilo indisponível para este trecho.'
+      return
+    }
+    const conservative = model.value === 'conservative'
+    const font = model.value === 'font'
+    const score = scoreDocument(text, font ? 'ss01' : conservative ? 'ss02' : 'ss03')
+    const label = score >= (font ? fontCutoff : conservative ? conservativeCutoff : rankCutoff) ? 'Forte sinal de texto estilo IA' : 'Sem sinal forte de estilo IA'
+    result.textContent = (conservative ? 'Conservador · ' : font ? 'Sensível · ' : '') + label + suffix
+  }, 150)
+}
+function select(index) {
+  updateScore()
+  buttons.forEach((button,i)=>button.setAttribute('aria-pressed',i===index))
+}
+buttons.forEach((button,i)=>button.onclick=()=>{box.textContent=samples[i];select(i)})
+box.oninput=()=>select(-1)
+document.querySelector('#erase').onclick=()=>{box.textContent='';select(-1);box.focus()}
+buttons[0].click()
+</script>
+</html>
