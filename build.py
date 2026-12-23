@@ -577,7 +577,7 @@ def build_variant(variant, langs):
     groups = {
         c: sorted({cmap[ord(v)] for v in variants})
         for c, variants in [(c, c + c.upper()) for c in ascii_lowercase + accents]
-        + [(c, c) for c in " ,.-?!—:0123456789;¡¿"]
+        + [(c, c) for c in " ,.-?!—:0123456789;¡¿()~"]
         + [("'", "'’"), ('"', "'“”'")]
     }
     letters = {g for c in ascii_lowercase + accents for g in groups[c]}
