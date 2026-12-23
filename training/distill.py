@@ -1,15 +1,16 @@
-"""Distill the Brazilian Portuguese passage scorer to integer n-gram weights.
+"""Distill the passage scorer for one language to integer n-gram weights.
 
 The script fits a linear scorer on labeled passages: register "human" versus
-register "ai" drawn from corpus. The feature space mirrors the editor:
-character n-grams over the cleaned passage, digits collapsed to 0. Weights are
-quantized to integers and the thresholds are calibrated on held-out passages,
-matching the shape compile_score expects ({"temperature", "threshold",
-"weights"}).
+register "ai" drawn from the language's corpus. The feature space mirrors the
+editor: character n-grams over the cleaned passage, digits collapsed to 0.
+Weights are quantized to integers and the thresholds are calibrated on
+held-out passages, matching the shape compile_score expects
+({"temperature", "threshold", "weights"}).
 
-Run from the repository root: python training/distill.py
+Run from the repository root: python training/distill.py [pt-BR|en]
 """
 
+import importlib
 import json
 import sys
 from pathlib import Path
@@ -19,8 +20,6 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 
 sys.path.insert(0, str(Path(__file__).parent))
-from corpus import clean, corpus  # noqa: E402
-from holdout import AI_TEXTS, HUMAN_TEXTS  # noqa: E402
 
 source = Path("source")
 ANALYZER = CountVectorizer(
@@ -32,7 +31,13 @@ ANALYZER = CountVectorizer(
 
 
 def main():
-    train, valid = corpus()
+    lang = sys.argv[1] if len(sys.argv) > 1 else "pt-BR"
+    corpus = importlib.import_module("corpus_en" if lang == "en" else "corpus")
+    holdout = importlib.import_module(
+        "holdout_en" if lang == "en" else "holdout"
+    )
+    target = source / ("model-en.json" if lang == "en" else "model.json")
+    train, valid = corpus.corpus()
 
     train_texts = [t for t, _ in train]
     train_labels = [y for _, y in train]
@@ -79,6 +84,10 @@ def main():
     }
     print("quantized weights:", len(weights))
 
+    clean = corpus.clean
+    holdout_human = holdout.HUMAN_TEXTS
+    holdout_ai = holdout.AI_TEXTS
+
     def score(text):
         vec = vectorizer2.transform([clean(text)])
         total = 0
@@ -100,8 +109,8 @@ def main():
     # the hand-written holdout. Default (ss03) sits just below the weakest AI
     # score observed; probability (ss01) is more sensitive; conservative
     # (ss02) keeps a wide margin above human passages.
-    humans_all = sorted(human_scores + [score(t) for t in HUMAN_TEXTS])
-    ais_all = sorted(ai_scores + [score(t) for t in AI_TEXTS])
+    humans_all = sorted(human_scores + [score(t) for t in holdout_human])
+    ais_all = sorted(ai_scores + [score(t) for t in holdout_ai])
     weakest_ai = ais_all[0]
     strongest_human = humans_all[-1]
     rank_cutoff = int(weakest_ai - abs(weakest_ai) * 0.02)
@@ -135,15 +144,13 @@ def main():
             int(score(t)) for t in valid_texts
         ]), 4),
         "holdout": {
-            "ai": [int(score(t)) for t in AI_TEXTS],
-            "human": [int(score(t)) for t in HUMAN_TEXTS],
+            "ai": [int(score(t)) for t in holdout_ai],
+            "human": [int(score(t)) for t in holdout_human],
         },
         "weights": {str(k): int(v) for k, v in weights.items()},
     }
-    (source / "model.json").write_text(
-        json.dumps(payload, ensure_ascii=False), encoding="utf-8"
-    )
-    print("wrote", source / "model.json")
+    target.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    print("wrote", target)
 
 
 if __name__ == "__main__":

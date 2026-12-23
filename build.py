@@ -457,13 +457,17 @@ def build_variant(variant, langs):
     )
     font["GDEF"] = gdef
     restore_layout(font, original)
-    # The passage scorer is distilled on Portuguese passages, so only the
-    # combined build carries it; language-specific builds ship underlines only.
-    if variant == "all":
-        model = json.loads((source / "model.json").read_text(encoding="utf-8"))
+    # Each language gets its own distilled scorer; the combined build carries
+    # the Portuguese model, which is what the bundled editor's cutoffs follow.
+    scorer_files = {"all": "model.json", "pt-BR": "model.json", "en": "model-en.json"}
+    if variant in scorer_files:
+        model = json.loads(
+            (source / scorer_files[variant]).read_text(encoding="utf-8")
+        )
         compile_score(font, model["weights"], "ss01")
         compile_score(font, model["weights"], "ss02")
         compile_score(font, model["weights"], "ss03")
+    if variant == "all":
         demo = out / "index.html"
         html = demo.read_text(encoding="utf-8")
         cutoffs = {

@@ -46,7 +46,18 @@ Alguns aplicativos desativam alternates contextuais, quebram frases na quebra de
 
 Abra `dist/index.html` no Chrome. A página conta palavras, mantém o rascunho no navegador e faz a checagem de estilo localmente, em três modos: **Fonte** (padrão), **Fonte · sensível** e **Fonte · conservador**. A checagem cobre as primeiras 160 palavras de textos com 45 palavras ou mais; textos menores ainda ganham sublinhados.
 
-**O scorer de passagem foi destilado sobre passagens em português brasileiro** e os cortes valem para texto em português; os sublinhados funcionam nos dois idiomas. Nem uma marca nem um score provam autoria: são pistas de estilo, nunca evidência. O score pode discordar dos sublinhados.
+**Cada fonte carrega o scorer de passagem destilado para o próprio idioma**: a completa e a BR trazem o modelo em português, a EN traz o modelo em inglês (destilado em `training/corpus_en.py` pelo mesmo método). Os sublinhados funcionam nos dois idiomas em qualquer fonte. Nem uma marca nem um score provam autoria: são pistas de estilo, nunca evidência. O score pode discordar dos sublinhados.
+
+O editor incluso (`dist/index.html`) segue os cortes do modelo em português. Se você medir o score por conta própria (diferença de largura com ss01/ss02/ss03 na fonte), estes são os cortes calibrados:
+
+| Fonte | Modo | Corte |
+| --- | --- | --- |
+| ClicheSans / ClicheSans-BR | Fonte · sensível (ss01) | 11888 |
+| ClicheSans / ClicheSans-BR | Fonte (ss03, padrão) | 18791 |
+| ClicheSans / ClicheSans-BR | Fonte · conservador (ss02) | 28762 |
+| ClicheSans-EN | sensível (ss01) | 9300 |
+| ClicheSans-EN | padrão (ss03) | 14700 |
+| ClicheSans-EN | conservador (ss02) | 22501 |
 
 ## Como funciona
 
@@ -66,7 +77,7 @@ Todas as checagens rodam com HarfBuzz sobre as fontes compiladas ([eval/](eval/)
 | 32 frases humanas correntes (PT) | 0 falsos positivos |
 | 8 passagens de avaliação estilo IA (PT, fora do corpus) | 8 acima do corte |
 | 8 passagens humanas de avaliação (PT) | 0 acima do corte |
-| Score do GPOS vs. score em Python | idêntico em todas as passagens |
+| Score do GPOS vs. score em Python (scorers PT e EN) | idêntico em todas as passagens |
 | Isolamento por idioma (regras EN na fonte BR e vice-versa) | 0 disparos cruzados |
 
 ## Compilar

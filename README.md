@@ -51,7 +51,18 @@ Open `dist/index.html` in Chrome. The page counts words, keeps drafts in the bro
 - three modes: **Fonte** (default), **Fonte · sensível** and **Fonte · conservador**;
 - the check covers the first 160 words of drafts of 45 words or more; shorter drafts still get underlines.
 
-**The passage scorer is distilled on Brazilian Portuguese passages** and its cutoffs apply to Portuguese text; underlines work in both languages. Neither a mark nor a score proves authorship: they are style cues, never evidence. A score can disagree with the underlines.
+**Each font carries the passage scorer distilled for its own language**: the combined and PT-BR fonts carry the Portuguese model, the EN font carries the English model (distilled on `training/corpus_en.py` the same way). Underlines work in both languages in every font. Neither a mark nor a score proves authorship: they are style cues, never evidence. A score can disagree with the underlines.
+
+The bundled editor (`dist/index.html`) follows the Portuguese model's cutoffs. If you measure scores yourself (ss01/ss02/ss03 width delta against the font), these are the calibrated cutoffs:
+
+| Font | Mode | Cutoff |
+| --- | --- | --- |
+| ClicheSans / ClicheSans-BR | Fonte · sensível (ss01) | 11888 |
+| ClicheSans / ClicheSans-BR | Fonte (ss03, default) | 18791 |
+| ClicheSans / ClicheSans-BR | Fonte · conservador (ss02) | 28762 |
+| ClicheSans-EN | sensitive (ss01) | 9300 |
+| ClicheSans-EN | standard (ss03, default) | 14700 |
+| ClicheSans-EN | conservative (ss02) | 22501 |
 
 ## How it works
 
@@ -71,7 +82,7 @@ All checks run with HarfBuzz against the compiled fonts ([eval/](eval/)):
 | 32 ordinary human sentences (PT) | 0 false alarms |
 | 8 hand-written AI-style passages (PT, held out) | 8 above cutoff |
 | 8 hand-written human passages (PT, held out) | 0 above cutoff |
-| Compiled GPOS score vs. Python score | identical on every passage |
+| Compiled GPOS score vs. Python score (PT and EN scorers) | identical on every passage |
 | Per-language isolation (EN rules in the BR font, and vice versa) | 0 cross-firings |
 
 ## Build
