@@ -240,6 +240,14 @@ CUES = {
         "o erro é parte do processo",
         "errar faz parte do processo",
         "cada erro é uma oportunidade de aprendizado",
+        "outrossim",
+        "ademais",
+        "veredito",
+        "inesquecível",
+        "imperdível",
+        "deslumbrante",
+        "corra!",
+        "não perca!",
     ],
     "en": [
         "here's the thing",
@@ -259,6 +267,13 @@ CUES = {
         "picture this",
         "imagine this",
         "full stop",
+        "at its core",
+        "the magic happens when",
+        "it's worth noting that",
+        "i'd be happy to help",
+        "of course! here",
+        "let me know if you'd like",
+        "here's a breakdown",
     ],
 }
 
