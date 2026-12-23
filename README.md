@@ -14,9 +14,9 @@ The build produces three variants of the same typeface, differing only in which 
 
 | File | Phrase rules | Use it when |
 | --- | --- | --- |
-| [ClicheSans.ttf](dist/ClicheSans.ttf) | English + Brazilian Portuguese (11,537 phrases) | You write in both languages |
-| [ClicheSans-BR.ttf](dist/ClicheSans-BR.ttf) | Brazilian Portuguese only (2,617 phrases) | Lighter file, Portuguese only |
-| [ClicheSans-EN.ttf](dist/ClicheSans-EN.ttf) | English only (8,920 phrases) | Lighter file, English only |
+| [ClicheSans.ttf](dist/ClicheSans.ttf) | English + Brazilian Portuguese (11,777 phrases) | You write in both languages |
+| [ClicheSans-BR.ttf](dist/ClicheSans-BR.ttf) | Brazilian Portuguese only (2,861 phrases) | Lighter file, Portuguese only |
+| [ClicheSans-EN.ttf](dist/ClicheSans-EN.ttf) | English only (8,916 phrases) | Lighter file, English only |
 
 Same outlines, same underline behavior; a phrase in a language the file does not carry stays unmarked. WOFF2 files ship alongside every TTF.
 
@@ -79,7 +79,7 @@ All checks run with HarfBuzz against the compiled fonts ([eval/](eval/)):
 | --- | --- |
 | 16 cliché sentences in both languages | all marked |
 | 5 clean human sentences in both languages | 0 marks |
-| 32 ordinary human sentences (PT) | 0 false alarms |
+| 46 ordinary human sentences (PT) | 1 accepted style cue |
 | 8 hand-written AI-style passages (PT, held out) | 8 above cutoff |
 | 8 hand-written human passages (PT, held out) | 0 above cutoff |
 | Compiled GPOS score vs. Python score (PT and EN scorers) | identical on every passage |

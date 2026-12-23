@@ -164,7 +164,11 @@ def dictionary(font, groups, words, letters):
             seq = [codes[c] for c in word]
             if not t.ChainSubClassSet[seq[0]]:
                 group = ot.ChainSubClassSet()
-                group.ChainSubClassRule = [rule(seq[:1], before=True)]
+                group.ChainSubClassRule = []
+                # The before-rule blocks matches that start mid-word; a
+                # phrase opening with punctuation can never do that.
+                if word[0].isalpha():
+                    group.ChainSubClassRule.append(rule(seq[:1], before=True))
                 t.ChainSubClassSet[seq[0]] = group
             rules = t.ChainSubClassSet[seq[0]].ChainSubClassRule
             rules.extend([rule(seq, after=True), rule(seq)])
@@ -345,6 +349,18 @@ FAMILIES_B = {
         ("deixou de ser", " e se tornou"),
         ("não deve ser", ", é"),
         ("não deve ser", ". é"),
+        ("a chave para", "está"),
+        ("não apenas", ", como também"),
+        ("não apenas", " como também"),
+        ("não se trata apenas de", ", mas"),
+        ("não se trata apenas de", ". mas"),
+        ("não se trata de", ", mas de"),
+        ("não se trata de", ". mas de"),
+        ("o que antes era", ", hoje é"),
+        ("o que antes era", ". hoje é"),
+        ("quando falamos de", ", estamos falando de"),
+        ("quando falamos de", ", estamos falando"),
+        ("não é à toa", "que"),
     ],
     "en": [
         ("you don't need more ", ", you need"),
@@ -412,13 +428,14 @@ def features(groups, letters, cues, langs):
                     pattern = fmt(prefix) + " " + "@gap " * length
                 yield from mark(pattern + fmt(sep + suffix))
     yield "} Contrast; } calt;"
-    # Family B lives in its own lookup: a single calt lookup overflowed the
-    # 64KB GSUB subtable limit once both languages' templates were merged.
-    yield "feature calt { lookup Contrast2 useExtension {"
-    for prefix, suffix in [pair for lang in langs for pair in FAMILIES_B[lang]]:
-        for length in range(1, 29):
-            yield from mark(fmt(prefix) + " " + "@gap " * length + fmt(suffix))
-    yield "} Contrast2; } calt;"
+    # Family B lives in one lookup per language: a single calt lookup
+    # overflows the 64KB GSUB subtable limit once every template is merged.
+    for i, lang in enumerate(langs):
+        yield f"feature calt {{ lookup Contrast{2 + i} useExtension {{"
+        for prefix, suffix in FAMILIES_B[lang]:
+            for length in range(1, 22):
+                yield from mark(fmt(prefix) + " " + "@gap " * length + fmt(suffix))
+        yield f"}} Contrast{2 + i}; }} calt;"
     yield "@run = [" + " ".join(names) + "];"
     yield "feature calt { lookup KeepContext { sub @run @run' by @run; } KeepContext; } calt;"
 

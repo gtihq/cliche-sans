@@ -14,9 +14,9 @@ O build gera três variantes da mesma fonte, diferindo apenas nas regras de fras
 
 | Arquivo | Regras de frases | Use quando |
 | --- | --- | --- |
-| [ClicheSans.ttf](dist/ClicheSans.ttf) | Inglês + português brasileiro (11.537 frases) | Você escreve nos dois idiomas |
-| [ClicheSans-BR.ttf](dist/ClicheSans-BR.ttf) | Só português brasileiro (2.617 frases) | Arquivo mais leve, só português |
-| [ClicheSans-EN.ttf](dist/ClicheSans-EN.ttf) | Só inglês (8.920 frases) | Arquivo mais leve, só inglês |
+| [ClicheSans.ttf](dist/ClicheSans.ttf) | Inglês + português brasileiro (11.777 frases) | Você escreve nos dois idiomas |
+| [ClicheSans-BR.ttf](dist/ClicheSans-BR.ttf) | Só português brasileiro (2.861 frases) | Arquivo mais leve, só português |
+| [ClicheSans-EN.ttf](dist/ClicheSans-EN.ttf) | Só inglês (8.916 frases) | Arquivo mais leve, só inglês |
 
 Mesmos contornos, mesmo comportamento de sublinhado; frase de um idioma que o arquivo não carrega fica sem marca. WOFF2 acompanha cada TTF.
 
@@ -74,7 +74,7 @@ Todas as checagens rodam com HarfBuzz sobre as fontes compiladas ([eval/](eval/)
 | --- | --- |
 | 16 frases com clichês nos dois idiomas | todas marcadas |
 | 5 frases humanas limpas nos dois idiomas | 0 marcações |
-| 32 frases humanas correntes (PT) | 0 falsos positivos |
+| 46 frases humanas correntes (PT) | 1 pista de estilo aceita |
 | 8 passagens de avaliação estilo IA (PT, fora do corpus) | 8 acima do corte |
 | 8 passagens humanas de avaliação (PT) | 0 acima do corte |
 | Score do GPOS vs. score em Python (scorers PT e EN) | idêntico em todas as passagens |
