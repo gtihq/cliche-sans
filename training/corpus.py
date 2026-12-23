@@ -383,6 +383,8 @@ def clean(text):
 
 def passages(register, count, rng, prefix=""):
     """Passages of 4-8 sentences, drawn from 1-3 topics of one register."""
+    from corpus_extra import AI_NEW, HUMAN_FORMAL
+
     names = list(TOPICS)
     out = []
     for _ in range(count):
@@ -391,6 +393,17 @@ def passages(register, count, rng, prefix=""):
         k = rng.randint(4, 8)
         start = rng.randrange(len(bank))
         picked = [bank[(start + j * rng.randint(1, 3)) % len(bank)] for j in range(k)]
+        # Blend in the newer families: the second AI bank teaches the opener,
+        # closer, unsourced-authority and gerund patterns; formal human writing
+        # keeps "formal" from becoming a tell by itself.
+        if register == "ai":
+            picked = [
+                rng.choice(AI_NEW) if rng.random() < 0.42 else s for s in picked
+            ]
+        else:
+            picked = [
+                rng.choice(HUMAN_FORMAL) if rng.random() < 0.22 else s for s in picked
+            ]
         text = " ".join(picked)
         if rng.random() < 0.3:
             text = prefix + text
@@ -402,8 +415,8 @@ def corpus(seed=2026):
     import random
 
     rng = random.Random(seed)
-    humans = passages("human", 1200, rng)
-    ais = passages("ai", 1200, rng)
+    humans = passages("human", 2400, rng)
+    ais = passages("ai", 2400, rng)
     split = int(len(humans) * 0.8)
     train = [(t, 0) for t in humans[:split]] + [(t, 1) for t in ais[:split]]
     valid = [(t, 0) for t in humans[split:]] + [(t, 1) for t in ais[split:]]

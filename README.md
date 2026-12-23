@@ -57,9 +57,9 @@ The bundled editor (`dist/index.html`) follows the Portuguese model's cutoffs. I
 
 | Font | Mode | Cutoff |
 | --- | --- | --- |
-| ClicheSans / ClicheSans-BR | Fonte · sensível (ss01) | 11888 |
-| ClicheSans / ClicheSans-BR | Fonte (ss03, default) | 18791 |
-| ClicheSans / ClicheSans-BR | Fonte · conservador (ss02) | 28762 |
+| ClicheSans / ClicheSans-BR | Fonte · sensível (ss01) | 7609 |
+| ClicheSans / ClicheSans-BR | Fonte (ss03, default) | 12027 |
+| ClicheSans / ClicheSans-BR | Fonte · conservador (ss02) | 18409 |
 | ClicheSans-EN | sensitive (ss01) | 9300 |
 | ClicheSans-EN | standard (ss03, default) | 14700 |
 | ClicheSans-EN | conservative (ss02) | 22501 |
@@ -80,8 +80,8 @@ All checks run with HarfBuzz against the compiled fonts ([eval/](eval/)):
 | 16 cliché sentences in both languages | all marked |
 | 5 clean human sentences in both languages | 0 marks |
 | 46 ordinary human sentences (PT) | 1 accepted style cue |
-| 8 hand-written AI-style passages (PT, held out) | 8 above cutoff |
-| 8 hand-written human passages (PT, held out) | 0 above cutoff |
+| 12 hand-written AI-style passages (PT, held out) | 12 above cutoff |
+| 12 hand-written human passages (PT, held out) | 0 above cutoff |
 | Compiled GPOS score vs. Python score (PT and EN scorers) | identical on every passage |
 | Per-language isolation (EN rules in the BR font, and vice versa) | 0 cross-firings |
 

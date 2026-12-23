@@ -72,9 +72,9 @@ document.body.append(meter)
 function cleanPassage(input) {
   return input.trim().split(/\s+/,160).join(' ').replaceAll('’', "'").replaceAll('\\n',' ').replace(/[0-9]+/g,'0').replace(/[^\p{L}0 ,.'?!:;-]+/gu,' ').replace(/ +/g,' ').trim()
 }
-const rankCutoff = 18791
-const fontCutoff = 11888
-const conservativeCutoff = 28762
+const rankCutoff = 12027
+const fontCutoff = 7609
+const conservativeCutoff = 18409
 function scoreDocument(text, feature='ss01') {
   text = ' ' + text + ' '
   meter.textContent = text

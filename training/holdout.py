@@ -22,3 +22,17 @@ HUMAN_TEXTS = [
     "Comprei um violão usado de um rapaz do bairro por trezentos reais. As cordas eram velhas e zimbravam, então troquei o jogo todo. O braço está reto e o som ficou limpo depois do ajuste. Ainda não sei tocar acordes de bar, mas as músicas simples já saem. Um amigo que toca há anos me deu duas dicas de dedilha.",
 ]
 
+
+AI_TEXTS.extend([
+    "Ao longo deste artigo, vamos entender por que pequenos ajustes de rotina sustentam grandes mudanças de resultado. Confira a seguir os três pontos que separam quem avança de quem fica parado. Dados revelam que a maioria das equipes desiste na terceira semana. Não restam dúvidas de que consistência vale mais que intensidade. Estaremos enviando um material de apoio com o passo a passo completo. Por fim, vale lembrar que disciplina vence entusiasmo.",
+    "É consenso que a integração entre sistemas reduz retrabalho. Está comprovado que processos documentados aceleram a entrega de novos times. O relatório classifica o fornecedor, quando deveria medir o desempenho real do contrato. A nova versão chegou ao mercado, otimizando o fluxo de cada etapa. Em suma, os números falam por si. Diante de tudo isso, resta escolher entre acelerar ou assistir de fora.",
+    "Prezados, lamentamos profundamente o ocorrido e já estamos tomando as devidas providências. Compreendemos perfeitamente a sua frustração, que fugiu ao nosso controle. Sua satisfação é a nossa maior prioridade. Estaremos disponibilizando o relatório completo até sexta. Permanecemos à disposição para quaisquer esclarecimentos e agradecemos antecipadamente a sua compreensão. A sua confiança é o que nos move a evoluir continuamente.",
+    "Fala, galera! Já deixa o like, se inscreve no canal e ativa o sininho. Fica até o final porque o último item muda tudo. Você provavelmente já ouviu falar que multitarefa derruba a produtividade, e os dados confirmam. Números mostram crescimento acelerado entre quem aplica o método. Conta aqui embaixo qual vai ser a sua primeira mudança. Agora é com você!",
+])
+
+HUMAN_TEXTS.extend([
+    "Prezado responsável, encaminho em anexo a versão final do contrato com os ajustes acordados na reunião de quinta. O prazo para assinatura é a próxima sexta e a cobrança inicia no mês seguinte. Qualquer dúvida sobre as cláusulas, fale com a jurídica.",
+    "Segue o relatório mensal com os números de atendimento. O tempo médio caiu de oito para seis minutos após a troca do sistema, e as reclamações duplicaram na terça por causa da queda no servidor. As pendências estão marcadas com comentários na planilha.",
+    "Fiz o backup dos arquivos do servidor antigo e movi para o drive compartilhado. A pasta financeira tem três cópias: uma no drive, uma no disco externo e uma na caixa de segurança. A chave da caixa fica com o João do terceiro andar.",
+    "Confirmo o recebimento do material. Conferimos as caixas contra o pedido: faltam duas unidades do item doze e uma do item quinze. Já abri o chamado junto ao fornecedor e aviso assim que chegarem as reposições.",
+])

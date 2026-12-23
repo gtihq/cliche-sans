@@ -52,9 +52,9 @@ O editor incluso (`dist/index.html`) segue os cortes do modelo em português. Se
 
 | Fonte | Modo | Corte |
 | --- | --- | --- |
-| ClicheSans / ClicheSans-BR | Fonte · sensível (ss01) | 11888 |
-| ClicheSans / ClicheSans-BR | Fonte (ss03, padrão) | 18791 |
-| ClicheSans / ClicheSans-BR | Fonte · conservador (ss02) | 28762 |
+| ClicheSans / ClicheSans-BR | Fonte · sensível (ss01) | 7609 |
+| ClicheSans / ClicheSans-BR | Fonte (ss03, padrão) | 12027 |
+| ClicheSans / ClicheSans-BR | Fonte · conservador (ss02) | 18409 |
 | ClicheSans-EN | sensível (ss01) | 9300 |
 | ClicheSans-EN | padrão (ss03) | 14700 |
 | ClicheSans-EN | conservador (ss02) | 22501 |
@@ -75,8 +75,8 @@ Todas as checagens rodam com HarfBuzz sobre as fontes compiladas ([eval/](eval/)
 | 16 frases com clichês nos dois idiomas | todas marcadas |
 | 5 frases humanas limpas nos dois idiomas | 0 marcações |
 | 46 frases humanas correntes (PT) | 1 pista de estilo aceita |
-| 8 passagens de avaliação estilo IA (PT, fora do corpus) | 8 acima do corte |
-| 8 passagens humanas de avaliação (PT) | 0 acima do corte |
+| 12 passagens de avaliação estilo IA (PT, fora do corpus) | 12 acima do corte |
+| 12 passagens humanas de avaliação (PT) | 0 acima do corte |
 | Score do GPOS vs. score em Python (scorers PT e EN) | idêntico em todas as passagens |
 | Isolamento por idioma (regras EN na fonte BR e vice-versa) | 0 disparos cruzados |
 

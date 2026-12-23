@@ -22,14 +22,6 @@ from sklearn.metrics import roc_auc_score
 sys.path.insert(0, str(Path(__file__).parent))
 
 source = Path("source")
-ANALYZER = CountVectorizer(
-    analyzer="char_wb",
-    ngram_range=(2, 6),
-    min_df=3,
-    lowercase=False,
-)
-
-
 def main():
     lang = sys.argv[1] if len(sys.argv) > 1 else "pt-BR"
     corpus = importlib.import_module("corpus_en" if lang == "en" else "corpus")
@@ -44,10 +36,27 @@ def main():
     valid_texts = [t for t, _ in valid]
     valid_labels = [y for _, y in valid]
 
-    vectorizer = ANALYZER.fit(train_texts)
+    analyzer = CountVectorizer(
+        analyzer="char_wb",
+        ngram_range=(2, 6),
+        min_df=2,
+        lowercase=False,
+    )
+    vectorizer = analyzer.fit(train_texts)
     x_train = vectorizer.transform(train_texts)
     x_valid = vectorizer.transform(valid_texts)
-    model = LogisticRegression(C=0.4, max_iter=3000, solver="liblinear")
+
+    # Pick the regularization strength on the validation split.
+    best = None
+    for strength in (0.15, 0.3, 0.6):
+        trial = LogisticRegression(C=strength, max_iter=3000, solver="liblinear")
+        trial.fit(x_train, train_labels)
+        auc = roc_auc_score(valid_labels, trial.decision_function(x_valid))
+        print(f"  C={strength}: valid auc={auc:.4f}")
+        if best is None or auc > best[1]:
+            best = (strength, auc)
+    strength = best[0]
+    model = LogisticRegression(C=strength, max_iter=3000, solver="liblinear")
     model.fit(x_train, train_labels)
     print("train auc:", round(roc_auc_score(train_labels, model.decision_function(x_train)), 4))
     print("valid auc:", round(roc_auc_score(valid_labels, model.decision_function(x_valid)), 4))
@@ -59,10 +68,10 @@ def main():
     keep = order[:30000]
     mask = set(keep)
     pruned = [f for i, f in enumerate(feature_names) if i in mask and abs(coefs[i]) > 0.004]
-    vectorizer2 = ANALYZER.__class__(
+    vectorizer2 = analyzer.__class__(
         analyzer="char_wb",
         ngram_range=(2, 6),
-        min_df=3,
+        min_df=2,
         lowercase=False,
         vocabulary={f: i for i, f in enumerate(pruned)},
     )
